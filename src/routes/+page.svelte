@@ -20,6 +20,7 @@
 	let debugLog: string[] = [];
 
 	let logContainer: HTMLElement;
+	let copyStatus = "";
 
 	function log(message: string) {
 		//console.log(message);
@@ -397,6 +398,22 @@
 		});
 		saveAs(blob, "base-code.md");
 	}
+
+	async function copyCombinedContent() {
+		try {
+			await navigator.clipboard.writeText(combinedContent);
+			copyStatus = "Copied!";
+			setTimeout(() => {
+				copyStatus = "";
+			}, 2000);
+		} catch (err) {
+			console.error("Failed to copy:", err);
+			copyStatus = "Failed to copy";
+			setTimeout(() => {
+				copyStatus = "";
+			}, 2000);
+		}
+	}
 </script>
 
 <div class="flex flex-col h-[calc(100vh-64px)">
@@ -445,10 +462,16 @@
 					</button>
 					{#if combinedContent}
 						<button
-							class="btn variant-filled-secondary"
+							class="btn variant-filled-secondary mr-2"
 							on:click={downloadCombinedFile}
 						>
 							Download a combined file
+						</button>
+						<button
+							class="btn variant-filled-tertiary"
+							on:click={copyCombinedContent}
+						>
+							{copyStatus || "Copy to clipboard"}
 						</button>
 					{/if}
 				</div>
